@@ -1,0 +1,21 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>WildLens · Animal Explorer</title><link rel="stylesheet" href="style.css"><link rel="preload" href="forest.webp" as="image"></head><body>
+<div id="intro" aria-hidden="true"><div>WildLens<div class="tracks"></div><small>Following the trail…</small></div></div>
+<header></header>
+<main>
+<section class="hero"><div class="scene"></div><img class="monkey" alt="" src="monkey.webp"><div class="sparks"></div>
+<div class="copy"><div class="kicker"><i data-icon="compass"></i> AI ANIMAL EXPLORER</div>
+<h1>Into the<br><em>Wild!<svg viewBox="0 0 60 60"><path d="M9 30L16 4M22 36L49 12M28 49L54 44"/></svg></em></h1>
+<p>Got a curious creature on camera? Upload a photo and discover who’s hiding in the frame.</p>
+<a class="btn" href="scan.html"><i data-icon="scan"></i>Scan a photo</a>
+</div>
+<button id="pause" class="circle" aria-label="Pause motion"><i data-icon="pause"></i></button>
+<svg class="edge" viewBox="0 0 1440 60" preserveAspectRatio="none"><path d="M0 22 Q230 71 500 34 T1010 31 T1440 15 V60 H0Z"/></svg></section>
+<section id="guide" class="wrap"><div class="row"><div><div class="kicker"><i data-icon="paw"></i> FIELD GUIDE</div><h2>Meet the crew</h2></div><div class="arrows"><button class="circle" id="prev" aria-label="Previous animal">‹</button><button class="circle" id="next" aria-label="Next animal">›</button></div></div>
+<div id="cards"></div></section>
+<div class="ticker" aria-hidden="true"></div>
+<section class="wrap how" id="how"><h2>How it works</h2><div class="steps">
+<article><i data-icon="camera"></i><h3>Pick a photo</h3>Use a photo from your device or try one of the illustrated animals in the field guide.</article>
+<article><i data-icon="scan"></i><h3>Check the match</h3>Our MobileNetV3 model checks for pets, birds and ocean animals. A match at 70% or above shows the category and score.</article>
+<article><i data-icon="compass"></i><h3>Explore further</h3>For other subjects or less certain matches, Gemini looks at the image and answers your optional question.</article>
+</div><a class="btn" href="scan.html">Try the scanner</a></section></main>
+<footer></footer><script src="app.js"></script></body></html>

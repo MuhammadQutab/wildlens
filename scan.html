@@ -1,0 +1,19 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Photo scanner · WildLens</title><link rel="stylesheet" href="style.css"></head>
+<body class="scanner"><header></header>
+<main class="wrap"><div class="row"><h1>Photo scanner</h1><button id="connect"><i data-icon="plug"></i><span>Connect n8n</span></button></div>
+<section class="panel"><div class="upload"><label id="drop"><input type="file" accept="image/jpeg,image/webp,image/png" id="file"><img id="photo" hidden alt="Photo to scan"><span><i data-icon="camera"></i><strong>Choose a photo</strong>or drop it here<br><small>JPG, PNG or WebP · up to 10 MB</small></span></label>
+<div class="row"><b>Try a sample</b><button hidden id="clear">Remove photo</button></div><div id="samples"></div></div>
+<div class="details">
+<form id="analyze"><h2>What did you spot?</h2>
+<p>Pets, birds and ocean animals get a category and confidence score. Other or uncertain photos go to Gemini.</p>
+<label for="question">Question for Gemini <small>(optional)</small></label><textarea maxlength="800" id="question" placeholder="What can you tell me about this photo?"></textarea>
+<button class="btn"><i data-icon="scan"></i>Scan photo</button>
+<small id="privacy">When connected, Colab saves a copy of each scan. Gemini only receives fallback photos and questions.</small></form>
+<div id="result" hidden><div class="kicker" id="source"></div><h2 id="category"></h2><p id="answer"></p><button id="again" class="btn">Scan another photo</button></div>
+<div id="status" role="status"></div>
+</div></section></main>
+<dialog id="settings"><form id="urlform"><button type="button" id="close" aria-label="Close">×</button><h2>Connect n8n</h2><p>Paste the production URL from the WildLens webhook. Use a trusted workflow only. This browser remembers the URL.</p>
+<label for="endpoint">HTTPS webhook URL</label><input type="url" required id="endpoint" placeholder="https://…/webhook/…">
+<small>Keep your Gemini key and MCP token inside n8n.</small>
+<button class="btn">Save connection</button> <button id="forget" type="button">Disconnect</button></form></dialog>
+<footer></footer><script src="app.js"></script></body></html>
