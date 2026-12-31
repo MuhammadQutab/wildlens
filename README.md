@@ -1,9 +1,7 @@
-# WildLens
+# WildLens on Render
 
-[Open WildLens](https://muhammadqutab.github.io/wildlens/) · [Photo scanner](https://muhammadqutab.github.io/wildlens/scan.html)
+This deployment branch runs the photo scanner as a single free Docker web service. The GitHub Pages site uses the main branch.
 
-Interactive field guide and photo scanner built with HTML, CSS and JavaScript. Choose a photo or sample, then use Connect n8n to configure your own compatible HTTPS webhook. The site includes no model weights, server credentials or default endpoint.
+The web server serves only the explicitly copied frontend assets. GET /health distinguishes site availability from model readiness. POST /predict takes a multipart image named file. When weights are unavailable the scanner requires an n8n webhook and the direct endpoint returns HTTP 503. The service never supplies simulated results.
 
-The scanner posts multipart fields data (image) and question (text). It expects JSON with source (MobileNetV3 or Gemini), title and message. The configured service receives the photo. Use only a trusted endpoint.
-
-Font licences are included in this repository.
+Keep model files out of public Git. In a private build context, provide animal_sorter.pth and labels.json from the same training run alongside the Dockerfile. The conversion stage compares ONNX and PyTorch outputs before the runtime image is built. Keep any Gemini and MCP credentials in n8n.

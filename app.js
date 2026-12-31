@@ -30,8 +30,10 @@ if(!isScan){
 }else{
  let url=localStorage.getItem('wildlensWebhook')||'',file,objectURL,busy=false
  const status=t=>$('#status').textContent=t
- function update(){$('#connect span').textContent=url?'Webhook settings':'Connect n8n';$('#endpoint').value=url;$('#forget').hidden=!url}
+ let ready=false
+ function update(){$('#connect span').textContent=url?'Webhook settings':'Connect n8n';$('#endpoint').value=url;$('#forget').hidden=!url;$('#question').hidden=!url;$('label[for=question]').hidden=!url;$('#privacy').textContent=!url&&!ready?'Direct model unavailable. Connect a compatible n8n webhook to scan.':url?'The configured n8n workflow receives your photo and question.':'Scans run on Render. Photos are not saved by the model. Connect n8n for optional Gemini answers.'}
  update()
+ fetch('/health',{cache:'no-store'}).then(r=>r.json()).then(h=>{ready=h.model_ready===true;if(!$('#settings').open)update()}).catch(()=>{})
  $('#connect').onclick=()=>{update();$('#settings').showModal()}
  $('#close').onclick=()=>$('#settings').close()
  $('#endpoint').oninput=e=>e.target.setCustomValidity('')
@@ -50,15 +52,21 @@ if(!isScan){
  animals.forEach((a,i)=>{const b=document.createElement('button');b.innerHTML='<img src="animal'+i+'.webp" alt="Use '+a[1]+'">';b.onclick=()=>sample(i);$('#samples').append(b)})
  const n=new URLSearchParams(location.search).get('sample');if(n!==null&&/^[0-3]$/.test(n))sample(Number(n))
  $('#again').onclick=()=>{pick();$('#question').value=''}
- $('#analyze').onsubmit=async e=>{e.preventDefault();if(busy)return;if(!file)return status('Choose a photo or sample first.');if(!url)return $('#connect').click()
- const data=new FormData();data.append('data',file);data.append('question',$('#question').value)
+ $('#analyze').onsubmit=async e=>{e.preventDefault();if(busy)return;if(!file)return status('Choose a photo or sample first.');
+ if(!url&&!ready)return $('#connect').click()
+ const data=new FormData();data.append(url?'data':'file',file);if(url)data.append('question',$('#question').value)
  const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),115000)
  busy=true;status('Checking your photo…');document.querySelectorAll('button,textarea,input').forEach(x=>x.disabled=true)
- try{const r=await fetch(url,{method:'POST',body:data,signal:ctrl.signal,credentials:'omit',redirect:'error'});if(!r.ok)throw Error()
+ try{const r=await fetch(url||'/predict',{method:'POST',body:data,signal:ctrl.signal,credentials:'omit',redirect:'error'});if(!r.ok){status('Request failed (HTTP '+r.status+'). '+(r.status===413?'Try a smaller image.':url?'Check the published webhook.':'Try again when the service is ready.'));return}
  let v=await r.json();if(Array.isArray(v))v=v[0]
+ if(!url && typeof v?.confidence==='number' && v.category){
+ const msg = v.category==='Other'?'No confident match for pets, birds or ocean animals. Connect n8n for Gemini analysis.':'Confidence '+(v.confidence*100).toFixed(1)+'%.'
+ v={source:'MobileNetV3',title:v.category.replace('_',' '),message:msg}
+ }
+ if(!v?.source && v?.message){status(v.message);return}
  if(!['Gemini','MobileNetV3'].includes(v?.source)||!v.message)throw Error()
  $('#source').textContent=v.source;$('#category').textContent=v.title;$('#answer').textContent=v.message;$('#analyze').hidden=true;$('#result').hidden=false;status('')
- }catch{status('No prediction received. Check the n8n production URL, MCP credentials, Colab tunnel and Gemini quota. Then retry.')}
+ }catch{status(!url?'Could not reach the Render model. Please retry.':'No prediction received. Check the n8n production URL, MCP credentials, Colab tunnel and Gemini quota. Then retry.')}
  finally{clearTimeout(timer);busy=false;document.querySelectorAll('button,textarea,input').forEach(x=>x.disabled=false)}
  }
 }
