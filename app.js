@@ -14,7 +14,7 @@ $('footer').innerHTML=logo+'<a href="index.html#guide">Field guide</a>'
 $('#menu').onclick=()=>$('nav').classList.toggle('open')
 $('nav').onclick=()=>$('nav').classList.remove('open')
 document.querySelectorAll('[data-icon]').forEach(i=>i.innerHTML=svg(i.dataset.icon))
-const animals=[['Pets','Golden retriever','A dog’s nose print has its own pattern of ridges. Try a clear portrait with the ears and muzzle in view.'],['Birds','Toucan','That colourful bill helps a toucan release heat. Try a side view that shows the entire bill.'],['Ocean animals','Dolphin','Dolphins breathe air through a blowhole. A photo above the waves gives the scanner a clearer view.'],['Other','Chameleon','Chameleons can move their eyes independently. Try asking Gemini what the curled tail is for.']]
+const animals=[['Pets','Golden retriever','A dog’s nose print has its own pattern of ridges. Try a clear portrait with the ears and muzzle in view.'],['Birds','Toucan','That colourful bill helps a toucan release heat. Try a side view that shows the entire bill.'],['Ocean animals','Dolphin','Dolphins breathe air through a blowhole. A photo above the waves gives the scanner a clearer view.'],['Other','Chameleon','Chameleons can move their eyes independently. This is a useful test for false matches. The model can mistake it for an ocean animal.']]
 if(!isScan){
  if(sessionStorage.intro || location.hash)$('#intro').remove()
  else {sessionStorage.intro=1;$('.tracks').innerHTML=Array.from({length:7},(_,i)=>'<i style="animation-delay:'+i*.13+'s">'+svg('paw')+'</i>').join('')}
@@ -30,7 +30,7 @@ if(!isScan){
 }else{
  let url=localStorage.getItem('wildlensWebhook')||'',file,objectURL,busy=false
  const status=t=>$('#status').textContent=t
- function update(){$('#connect span').textContent=url?'Webhook settings':'Connect n8n';$('#endpoint').value=url;$('#forget').hidden=!url}
+ function update(){$('#connect span').textContent=url?'Webhook settings':'Connect n8n';$('#endpoint').value=url;$('#forget').hidden=!url;$('#question').hidden=!url;$('label[for=question]').hidden=!url;$('#privacy').textContent=url?'The configured n8n workflow receives your photo and question.':'Scans run on Vercel. Photos are not saved by the model. Connect n8n for optional Gemini answers.'}
  update()
  $('#connect').onclick=()=>{update();$('#settings').showModal()}
  $('#close').onclick=()=>$('#settings').close()
@@ -50,15 +50,39 @@ if(!isScan){
  animals.forEach((a,i)=>{const b=document.createElement('button');b.innerHTML='<img src="animal'+i+'.webp" alt="Use '+a[1]+'">';b.onclick=()=>sample(i);$('#samples').append(b)})
  const n=new URLSearchParams(location.search).get('sample');if(n!==null&&/^[0-3]$/.test(n))sample(Number(n))
  $('#again').onclick=()=>{pick();$('#question').value=''}
- $('#analyze').onsubmit=async e=>{e.preventDefault();if(busy)return;if(!file)return status('Choose a photo or sample first.');if(!url)return $('#connect').click()
- const data=new FormData();data.append('data',file);data.append('question',$('#question').value)
+ $('#analyze').onsubmit=async e=>{e.preventDefault();if(busy)return;if(!file)return status('Choose a photo or sample first.');
+ const data=new FormData()
+ const input=file
  const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),115000)
  busy=true;status('Checking your photo…');document.querySelectorAll('button,textarea,input').forEach(x=>x.disabled=true)
- try{const r=await fetch(url,{method:'POST',body:data,signal:ctrl.signal,credentials:'omit',redirect:'error'});if(!r.ok)throw Error()
+ try{
+ let photo=input
+ if(input.size>4*1024*1024){
+  try{
+   const bitmap=await createImageBitmap(input)
+   const canvas=document.createElement('canvas')
+   const scale=Math.min(1,2048/Math.max(bitmap.width,bitmap.height))
+   canvas.width=Math.max(1,Math.round(bitmap.width*scale))
+   canvas.height=Math.max(1,Math.round(bitmap.height*scale))
+   const ctx=canvas.getContext('2d')
+   ctx.drawImage(bitmap,0,0,canvas.width,canvas.height)
+   bitmap.close()
+   photo=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',0.89))
+   if(!photo||photo.size>4*1024*1024)throw Error()
+  }catch{status('Please choose a smaller photo under 4 MB.');return}
+ }
+ data.append(url?'data':'file',photo,photo===input?input.name:'photo.jpg')
+ if(url)data.append('question',$('#question').value)
+ const r=await fetch(url||'/predict',{method:'POST',body:data,signal:ctrl.signal,credentials:'omit',redirect:'error'});if(!r.ok){status('Request failed (HTTP '+r.status+'). '+(r.status===413?'Try a smaller image.':url?'Check the published webhook.':'Try again when the service is ready.'));return}
  let v=await r.json();if(Array.isArray(v))v=v[0]
+ if(!url && typeof v?.confidence==='number' && v.category){
+ const msg = v.category==='Other'?'No confident match for pets, birds or ocean animals. Connect n8n for Gemini analysis.':'Confidence '+(v.confidence*100).toFixed(1)+'%.'
+ v={source:'MobileNetV3',title:v.category.replace('_',' '),message:msg}
+ }
+ if(!v?.source && v?.message){status(v.message);return}
  if(!['Gemini','MobileNetV3'].includes(v?.source)||!v.message)throw Error()
  $('#source').textContent=v.source;$('#category').textContent=v.title;$('#answer').textContent=v.message;$('#analyze').hidden=true;$('#result').hidden=false;status('')
- }catch{status('No prediction received. Check the n8n production URL, MCP credentials, Colab tunnel and Gemini quota. Then retry.')}
+ }catch{status(!url?'Could not reach the Vercel model. Please retry.':'No prediction received. Check the n8n production URL, MCP credentials, Vercel API and Gemini quota. Then retry.')}
  finally{clearTimeout(timer);busy=false;document.querySelectorAll('button,textarea,input').forEach(x=>x.disabled=false)}
  }
 }
