@@ -1,9 +1,11 @@
 # WildLens
 
-[Open WildLens](https://muhammadqutab.github.io/wildlens/) · [Photo scanner](https://muhammadqutab.github.io/wildlens/scan.html)
+[Open the scanner](https://muhammadqutab.github.io/wildlens/scan.html)
 
-Interactive field guide and photo scanner built with HTML, CSS and JavaScript. Choose a photo or sample, then use Connect n8n to configure your own compatible HTTPS webhook. The site includes no model weights, server credentials or default endpoint.
+WildLens uses MobileNetV3 for pets, birds and ocean animals. Predictions under 70% return Other. The score can be wrong, especially for unrelated images.
 
-The scanner posts multipart fields data (image) and question (text). It expects JSON with source (MobileNetV3 or Gemini), title and message. The configured service receives the photo. Use only a trusted endpoint.
+GitHub Pages sends photos to https://wildlens-model-qutab.vercel.app/predict. Vercel forwards /predict and /health to the same service. The model runs privately on the server without Colab and does not save photos. Files over 4 MB are resized in the browser.
 
-Font licences are included in this repository.
+Connect n8n optionally sends the image (data) and question to your trusted production webhook instead. Set the workflow Predict node to POST multipart file to https://wildlens-model-qutab.vercel.app/predict. Only the workflow can invoke Gemini. Keep all keys and bearer tokens in n8n.
+
+Font licences are included.

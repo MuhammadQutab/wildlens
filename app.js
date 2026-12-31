@@ -73,7 +73,7 @@ if(!isScan){
  }
  data.append(url?'data':'file',photo,photo===input?input.name:'photo.jpg')
  if(url)data.append('question',$('#question').value)
- const r=await fetch(url||'/predict',{method:'POST',body:data,signal:ctrl.signal,credentials:'omit',redirect:'error'});if(!r.ok){status('Request failed (HTTP '+r.status+'). '+(r.status===413?'Try a smaller image.':url?'Check the published webhook.':'Try again when the service is ready.'));return}
+ const r=await fetch(url||(location.hostname==='muhammadqutab.github.io'?'https://wildlens-model-qutab.vercel.app/predict':'/predict'),{method:'POST',body:data,signal:ctrl.signal,credentials:'omit',redirect:'error'});if(!r.ok){status('Request failed (HTTP '+r.status+'). '+(r.status===413?'Try a smaller image.':url?'Check the published webhook.':'Try again when the service is ready.'));return}
  let v=await r.json();if(Array.isArray(v))v=v[0]
  if(!url && typeof v?.confidence==='number' && v.category){
  const msg = v.category==='Other'?'No confident match for pets, birds or ocean animals. Connect n8n for Gemini analysis.':'Confidence '+(v.confidence*100).toFixed(1)+'%.'

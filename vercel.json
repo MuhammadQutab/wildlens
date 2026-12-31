@@ -1,0 +1,12 @@
+{
+  "rewrites": [
+    {
+      "source": "/health",
+      "destination": "https://wildlens-model-qutab.vercel.app/health"
+    },
+    {
+      "source": "/predict",
+      "destination": "https://wildlens-model-qutab.vercel.app/predict"
+    }
+  ]
+}
