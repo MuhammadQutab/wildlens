@@ -1,0 +1,5 @@
+.git
+model-store/*
+!model-store/animal_sorter.pth
+.env*
+*.zip

@@ -5,10 +5,10 @@
 <div class="row"><b>Try a sample</b><button hidden id="clear">Remove photo</button></div><div id="samples"></div></div>
 <div class="details">
 <form id="analyze"><h2>What did you spot?</h2>
-<p>Pets, birds and ocean animals get a category and confidence score. Other or uncertain photos go to Gemini.</p>
+<p>Pets, birds and ocean animals get a category and confidence score. With n8n connected, Gemini can explain other or uncertain photos.</p>
 <label for="question">Question for Gemini <small>(optional)</small></label><textarea maxlength="800" id="question" placeholder="What can you tell me about this photo?"></textarea>
 <button class="btn"><i data-icon="scan"></i>Scan photo</button>
-<small id="privacy">When connected, Colab saves a copy of each scan. Gemini only receives fallback photos and questions.</small></form>
+<small id="privacy">Scans run on Render.</small></form>
 <div id="result" hidden><div class="kicker" id="source"></div><h2 id="category"></h2><p id="answer"></p><button id="again" class="btn">Scan another photo</button></div>
 <div id="status" role="status"></div>
 </div></section></main>

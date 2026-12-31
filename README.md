@@ -1,9 +1,5 @@
 # WildLens
 
-[Open WildLens](https://muhammadqutab.github.io/wildlens/) · [Photo scanner](https://muhammadqutab.github.io/wildlens/scan.html)
+This branch runs the WildLens website and MobileNetV3 scanner on Render. GitHub Pages uses main. Keep model-store private. Render needs read access to the pinned submodule. Only the model weights from that checkout enter the conversion stage. The final container serves static assets from public and runs ONNX on CPU.
 
-Interactive field guide and photo scanner built with HTML, CSS and JavaScript. Choose a photo or sample, then use Connect n8n to configure your own compatible HTTPS webhook. The site includes no model weights, server credentials or default endpoint.
-
-The scanner posts multipart fields data (image) and question (text). It expects JSON with source (MobileNetV3 or Gemini), title and message. The configured service receives the photo. Use only a trusted endpoint.
-
-Font licences are included in this repository.
+GET /health checks readiness. POST /predict takes a multipart file field. The optional n8n connection sends data and question to your chosen production webhook for Gemini fallback. Keep credentials in n8n.
