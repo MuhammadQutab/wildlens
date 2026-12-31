@@ -1,7 +1,5 @@
-# WildLens on Render
+# WildLens
 
-This deployment branch runs the photo scanner as a single free Docker web service. The GitHub Pages site uses the main branch.
+This branch runs the WildLens website and MobileNetV3 scanner on Render. GitHub Pages uses main. Keep model-store private. Render needs read access to the pinned submodule. Only the model weights from that checkout enter the conversion stage. The final container serves static assets from public and runs ONNX on CPU.
 
-The web server serves only the explicitly copied frontend assets. GET /health distinguishes site availability from model readiness. POST /predict takes a multipart image named file. When weights are unavailable the scanner requires an n8n webhook and the direct endpoint returns HTTP 503. The service never supplies simulated results.
-
-Keep model files out of public Git. In a private build context, provide animal_sorter.pth and labels.json from the same training run alongside the Dockerfile. The conversion stage compares ONNX and PyTorch outputs before the runtime image is built. Keep any Gemini and MCP credentials in n8n.
+GET /health checks readiness. POST /predict takes a multipart file field. The optional n8n connection sends data and question to your chosen production webhook for Gemini fallback. Keep credentials in n8n.

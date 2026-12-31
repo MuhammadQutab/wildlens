@@ -9,16 +9,16 @@ from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.staticfiles import StaticFiles
 
 root = Path(__file__).resolve().parent
-model = None
-if (root / "animal.onnx").exists():
-    labels = json.loads((root / "labels.json").read_text())
-    if sorted(labels) != ["Birds", "Ocean_Animals", "Other", "Pets"]:
-        raise ValueError("Unexpected label set")
-    opt = ort.SessionOptions()
-    opt.intra_op_num_threads = opt.inter_op_num_threads = 1
-    opt.enable_cpu_mem_arena = False
-    model = ort.InferenceSession(str(root / "animal.onnx"), sess_options=opt, providers=["CPUExecutionProvider"])
+labels = json.loads((root / "labels.json").read_text())
+if sorted(labels) != ["Birds", "Ocean_Animals", "Other", "Pets"]:
+    raise ValueError("Unexpected label set")
+opt = ort.SessionOptions()
+opt.intra_op_num_threads = opt.inter_op_num_threads = 1
+opt.enable_cpu_mem_arena = False
+model = ort.InferenceSession(str(root / "animal.onnx"), sess_options=opt, providers=["CPUExecutionProvider"])
 app = FastAPI(title="WildLens", docs_url=None, redoc_url=None, openapi_url=None)
+from fastapi.middleware.cors import CORSMiddleware
+app.add_middleware(CORSMiddleware,allow_origins=["https://muhammadqutab.github.io"],allow_methods=["POST","GET"])
 lock = BoundedSemaphore(1)
 limit = 10 * 1024 * 1024
 
@@ -37,12 +37,10 @@ def prepare(data):
 
 @app.get("/health")
 def health():
-    return {"status":"ok", "model_ready":model is not None}
+    return {"status":"ok","model_ready":True}
 
 @app.post("/predict")
 def predict(file: UploadFile = File(...)):
-    if model is None:
-        raise HTTPException(503,"Model pending. Use the n8n connection.")
     if not lock.acquire(timeout=5):
         raise HTTPException(503,"The scanner is busy. Please try again.")
     try:

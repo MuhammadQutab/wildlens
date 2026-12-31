@@ -1,0 +1,3 @@
+[submodule "model-store"]
+	path = model-store
+	url = https://github.com/MuhammadQutab/wildlens-render.git

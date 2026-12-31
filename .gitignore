@@ -1,7 +1,6 @@
 *.pth
 *.pt
 *.onnx
-labels.json
 *.zip
 .env*
 __pycache__/
